@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jk math streak</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1d3a">
+<style>
+body{margin:0;background:#0b1d3a;color:#eef6ff;font:17px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:24px}
+h1{margin:0;font-size:40px}
+#streak{font-size:24px;font-weight:700;color:#ffb627}
+#bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0}
+button{font:600 17px system-ui,sans-serif;border:0;border-radius:14px;padding:14px;background:#1d3a68;color:#eef6ff}
+#bar button{flex:1;padding:12px 0}
+#bar button[aria-pressed=true],.main{background:#7be04f;color:#0b1d3a}
+#card button{display:block;width:100%;margin:10px 0}
+</style></head><body><main>
+<h1>Jk math streak</h1>
+<div id="streak"></div>
+<div id="bar" role="group" aria-label="Level"></div>
+<div id="card" aria-live="polite"></div>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const add=(a,b)=>()=>{const x=R(a,b),y=R(a,b);return[`${x} + ${y}`,x+y]};
+const sub=(a,b)=>()=>{const x=R(a,b),y=R(a,b);return[`${Math.max(x,y)} − ${Math.min(x,y)}`,Math.abs(x-y)]};
+const mul=(a,b,c,d)=>()=>{const x=R(a,b),y=R(c,d);return[`${x} × ${y}`,x*y]};
+const div=(a,b,c,d)=>()=>{const x=R(a,b),y=R(c,d);return[`${x*y} ÷ ${x}`,y]};
+const gap=(a,b)=>()=>{const x=R(a,b),y=R(a,b);return[`${x} + ? = ${x+y}`,y]};
+const dbl=(a,b)=>()=>{const x=R(a,b);return[`Double ${x}`,2*x]};
+const half=(a,b)=>()=>{const x=R(a,b);return[`Half of ${2*x}`,x]};
+const next=(s,e)=>()=>{const x=R(1,30),k=R(s,e);return[`What comes next: ${x}, ${x+k}, ${x+2*k}, …`,x+3*k]};
+const frac=(n,d)=>()=>{const q=R(d[0],d[1]),b=R(n[0],n[1]),a=R(1,b-1);return[`${a}/${b} of ${b*q}`,a*q]};
+const pct=ps=>()=>{const p=ps[R(0,ps.length-1)],n=R(1,30)*20;return[`${p}% of ${n}`,n*p/100]};
+const sq=(a,b)=>()=>{const x=R(a,b);return[`${x}²`,x*x]};
+const root=(a,b)=>()=>{const x=R(a,b);return[`√${x*x}`,x]};
+const solve=(a,b)=>()=>{const m=R(2,a),x=R(1,b),c=R(1,20);return[`Solve: ${m}x + ${c} = ${m*x+c}`,x]};
+const both=()=>{const x=R(1,15),m=R(5,9),n=R(2,4),c=R(1,20);return[`Solve: ${m}x + ${c} = ${n}x + ${(m-n)*x+c}`,x]};
+const neg=op=>()=>{const x=R(-20,20),y=R(-20,20),s=v=>v<0?`(${v})`:v;return op==='×'?[`${s(x)} × ${s(y)}`,x*y+0]:[`${s(x)} ${op} ${s(y)}`,op==='+'?x+y:x-y]};
+const order=()=>{const a=R(2,20),b=R(2,9),c=R(2,9);return[`${a} + ${b} × ${c}`,a+b*c]};
+const brack=()=>{const a=R(2,12),b=R(2,12),c=R(2,9);return[`(${a} + ${b}) × ${c}`,(a+b)*c]};
+const area=()=>{const a=R(3,20),b=R(3,20);return[`Area of a ${a} by ${b} rectangle`,a*b]};
+const peri=()=>{const a=R(3,40),b=R(3,40);return[`Perimeter of a ${a} by ${b} rectangle`,2*(a+b)]};
+const angle=()=>{const a=R(20,90),b=R(20,80);return[`Triangle angles ${a}° and ${b}°. The third, in degrees?`,180-a-b]};
+const mean=()=>{const m=R(5,40),d=R(1,4),e=R(1,4);return[`Mean of ${m-d}, ${m+d}, ${m-e}, ${m+e}`,m]};
+const power=()=>{const b=R(2,5),e=R(2,5);return[`${b} to the power ${e}`,b**e]};
+const quad=big=>()=>{const p=R(1,9),q=R(1,9)+9*(big?1:0);return[`Larger solution of x² − ${p+q}x + ${p*q} = 0`,Math.max(p,q)]};
+const simul=()=>{const x=R(2,30),y=R(1,x-1);return[`x + y = ${x+y} and x − y = ${x-y}. What is x?`,x]};
+const logs=()=>{const b=R(2,5),e=R(1,5);return[`log base ${b} of ${b**e}`,e]};
+const deriv=()=>{const a=R(2,9),n=R(2,4),x=R(1,5);return[`f(x) = ${a}x^${n}. What is f′(${x})?`,a*n*x**(n-1)]};
+const integ=()=>{const a=R(1,9),n=R(2,9);return[`Integral of ${2*a}x from 0 to ${n}`,a*n*n]};
+const series=()=>{const n=R(10,60);return[`1 + 2 + 3 + … + ${n}`,n*(n+1)/2]};
+const choose=()=>{const n=R(5,12),k=R(2,3);return[`Ways to choose ${k} from ${n}`,k===2?n*(n-1)/2:n*(n-1)*(n-2)/6]};
+const mod=()=>{const a=R(100,999),b=R(6,19);return[`Remainder of ${a} ÷ ${b}`,a%b]};
+const LEVELS=[
+['Very easy','Adding means putting groups together. 2 + 3 = 5.',[['Adding',add(1,5)],['Taking away',sub(1,10)],['Doubles',dbl(1,10)],['Halves',half(1,10)],['Missing number',gap(1,6)],['Bigger adding',add(2,9)]]],
+['Easy','Make 10 first: 8 + 5 is 8 + 2 + 3 = 13.',[['Adding to 40',add(5,20)],['Taking away',sub(5,30)],['Missing number',gap(5,20)],['Patterns',next(1,5)],['2 times table',mul(2,2,1,12)],['Doubles',dbl(10,30)]]],
+['Simple','Multiplying is repeated adding: 4 × 3 = 3 + 3 + 3 + 3.',[['Times 2 to 5',mul(2,5,2,10)],['Sharing',div(2,5,2,10)],['Two-digit adding',add(20,60)],['Two-digit taking away',sub(20,99)],['Patterns',next(3,10)],['Halves',half(10,50)]]],
+['Basic','Division undoes multiplication: 7 × 8 = 56, so 56 ÷ 7 = 8.',[['Times tables',mul(3,12,3,12)],['Division',div(3,12,3,12)],['Three-digit adding',add(100,499)],['Perimeter',peri],['Area',area],['Fractions',frac([2,5],[2,12])]]],
+['Medium','Do × and ÷ before + and −.',[['Order of operations',order],['Brackets',brack],['Fractions',frac([3,9],[3,15])],['Percentages',pct([10,25,50])],['Bigger multiplying',mul(11,30,3,9)],['Squares',sq(2,15)]]],
+['Tricky','Taking away a negative is the same as adding.',[['Negative adding',neg('+')],['Negative taking away',neg('−')],['Negative multiplying',neg('×')],['Percentages',pct([5,15,20,35])],['Square roots',root(2,20)],['Averages',mean]]],
+['Challenging','To solve an equation, do the same thing to both sides.',[['Equations',solve(9,15)],['Angles',angle],['Powers',power],['Two-digit multiplying',mul(11,39,11,39)],['Percentages',pct([45,65,85,120])],['Long division',div(11,25,11,40)]]],
+['Hard','With x on both sides, collect the x terms on one side first.',[['x on both sides',both],['Simultaneous equations',simul],['Quadratics',quad(false)],['Harder equations',solve(25,40)],['Choosing',choose],['Remainders',mod]]],
+['Advanced','A logarithm asks: what power gives this number?',[['Logarithms',logs],['Quadratics',quad(true)],['Series',series],['Big squares',sq(21,99)],['Choosing',choose],['Simultaneous equations',simul]]],
+['Very hard','To differentiate ax^n, write anx^(n−1).',[['Derivatives',deriv],['Integrals',integ],['Big multiplying',mul(101,999,11,99)],['Big roots',root(31,120)],['Long series',series],['Remainders',mod]]]];
+const $=id=>document.getElementById(id);
+const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+let s={n:0,last:0,level:1};
+try{s=Object.assign(s,JSON.parse(localStorage.getItem('jkmath')))}catch(e){}
+const save=()=>{try{localStorage.setItem('jkmath',JSON.stringify(s))}catch(e){}};
+const alive=()=>day()-s.last<=1?s.n:0;
+function btn(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;$('card').append(b);return b}
+function make(gen){
+const list=[],seen=new Set();
+for(let i=0;list.length<10&&i<2000;i++){
+const [q,a]=gen();if(seen.has(q))continue;seen.add(q);
+const o=new Set([a]);
+while(o.size<3){const w=a+[-10,-3,-2,-1,1,2,3,10][R(0,7)];if(w>=0||a<0||/[−-]/.test(q))o.add(w)}
+list.push([q,...o]);
+}
+return list;
+}
+function home(){
+$('streak').textContent=`🔥 ${alive()} day streak`;
+$('bar').innerHTML='';
+LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=l[0];b.setAttribute('aria-pressed',s.level===i+1);b.onclick=()=>{s.level=i+1;save();home()};$('bar').append(b)});
+const [name,tip,secs]=LEVELS[s.level-1];
+$('card').innerHTML=`<p>Level ${s.level}: ${name}${s.last===day()?'<br>Today is done ✅':''}</p><h2>Today’s lesson</h2><p>${tip}</p><p>Practise: <strong>${secs[day()%6][0]}</strong></p>`;
+secs.forEach((x,i)=>btn(`Section ${i+1}: ${x[0]} (10 questions)`,()=>ask(make(x[1]),0),'main'));
+}
+function ask(list,i){
+const q=list[i];
+$('card').innerHTML=`<p>Question ${i+1} of 10</p><h2>${q[0]}</h2>`;
+const msg=document.createElement('p');
+q.slice(1).map(o=>[Math.random(),o]).sort((x,y)=>x[0]-y[0]).forEach(([,o])=>btn(o,e=>{
+if(o!==q[1]){e.target.disabled=true;e.target.style.opacity=.4;msg.textContent='Not quite, try again.';return}
+i<9?ask(list,i+1):done();
+}));
+$('card').append(msg);
+btn('Back',home);
+}
+function done(){
+if(s.last!==day()){s.n=alive()+1;s.last=day();save()}
+$('streak').textContent=`🔥 ${s.n} day streak`;
+$('card').innerHTML='<h2>Lesson complete!</h2>';
+btn('Back to lessons',home,'main');
+}
+home();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script></body></html>
